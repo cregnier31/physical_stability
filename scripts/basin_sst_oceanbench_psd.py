@@ -36,12 +36,12 @@ def surface(ds,lead,raw,model):
         print("Surface level",d,da[d].values[0],flush=True)
         da=da.isel({d:0})
     units=str(da.attrs.get("units","")).lower().replace(" ","").replace("_","")
-    if not units and model=="GLOW" and name=="thetao":
+    if not units and model in ("GLONET","GLOW","GLO12") and name=="thetao":
         values=np.asarray(da.values)
         valid=values[np.isfinite(values)]
         if not valid.size or np.min(valid)<-5 or np.max(valid)>50 or np.percentile(valid,95)<5:
-            raise ValueError("Missing GLOW units: values not consistent with Celsius SST")
-        print("GLOW thetao missing units: assuming Celsius; finite range",float(valid.min()),float(valid.max()),flush=True)
+            raise ValueError(f"Missing {model} units: values not consistent with Celsius SST")
+        print(f"{model} thetao missing units: assuming Celsius; finite range",float(valid.min()),float(valid.max()),flush=True)
         units="celsius"
     if units in ("k","kelvin","degk","degreeskelvin"): offset=273.15
     elif units in ("c","degc","celsius","degreecelsius","degreescelsius","degreec","degreesc","°c"): offset=0.
