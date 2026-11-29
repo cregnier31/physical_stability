@@ -46,7 +46,7 @@ def main():
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
-        ax.set(xlabel="Zonal wavelength (km)",ylabel="SSH PSD (m² km)",title=f"{region} | lead {a.lead} | {g.init.nunique()} initializations")
+        ax.set(xlabel="Zonal wavelength (km)",ylabel="SSH PSD (m² km)",title=f"{'SSH'} PSD | {region} | lead {a.lead} | {g.init.nunique()} initializations")
         bounds = REGIONS.get(region)
         if region == 'Southern':
             bounds = (a.southern_lat_min,-40,-180,180)
