@@ -92,7 +92,7 @@ def plot(a):
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
-        ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{region} | lead 1 | {len(pairs)} initializations")
+        ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{variable} PSD | {region} | lead 1 | {len(pairs)} initializations")
         add_region_inset(ax,b,region.replace("_"," "))
         fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=3,fontsize=8,frameon=False)
         fig.tight_layout(rect=(0,.13,1,1))
