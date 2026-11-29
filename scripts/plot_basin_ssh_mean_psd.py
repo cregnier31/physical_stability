@@ -42,7 +42,7 @@ def main():
         for m,c in colors.items():
             x=mean[mean.model==m].sort_values("frequency_cpkm")
             ax.loglog(1/x.frequency_cpkm,x["mean"],color=c,lw=2,label={"GLOW":"GLONET3","GLOENS":"GLOENS ensemble-mean SSH"}.get(m,m))
-        for scale in (100,500,2000):
+        for scale in (10,25,50,100,500,2000):
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
