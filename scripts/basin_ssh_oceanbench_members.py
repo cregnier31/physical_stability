@@ -48,6 +48,7 @@ def compute(a):
             with (a.output_dir/"failures.log").open("a") as log: print(init,repr(exc),file=log)
 
 def plot(a):
+    variable=getattr(a,"variable","SSH")
     from plot_gloens_member_ssh_psd import add_region_inset, COLORS
     import matplotlib.pyplot as plt
     a.output_dir.mkdir(parents=True,exist_ok=True)
@@ -80,7 +81,7 @@ def plot(a):
         for k,c in COLORS.items():
             x=systems[0][k].index.values
             y=np.mean([d[k].values for d in systems],axis=0)
-            ax.loglog(1/x,y,color=c,lw=2,ls="--" if k=="GLOENS" else "-",label={"GLOW":"GLONET3","GLOENS":"GLOENS ensemble-mean SSH PSD"}.get(k,k))
+            ax.loglog(1/x,y,color=c,lw=2,ls="--" if k=="GLOENS" else "-",label={"GLOW":"GLONET3","GLOENS":f"GLOENS ensemble-mean {variable} PSD"}.get(k,k))
         c=COLORS["GLOENS"]
         for i in range(50):
             ax.loglog(1/f,vals[:,i],color=c,alpha=.18,lw=.7,label="GLOENS individual members" if i==0 else None)
@@ -91,7 +92,7 @@ def plot(a):
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
-        ax.set(xlabel="Zonal wavelength (km)",ylabel="SSH PSD (m² km)",title=f"{region} | lead 1 | {len(pairs)} initializations")
+        ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{region} | lead 1 | {len(pairs)} initializations")
         add_region_inset(ax,b,region.replace("_"," "))
         fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=3,fontsize=8,frameon=False)
         fig.tight_layout(rect=(0,.13,1,1))
