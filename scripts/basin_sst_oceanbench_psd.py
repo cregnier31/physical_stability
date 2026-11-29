@@ -15,7 +15,7 @@ def pick(names,candidates):
         if k in names: return k
     raise ValueError(f"Missing {candidates}; available: {list(names)}")
 
-def surface(ds,lead,raw):
+def surface(ds,lead,raw,model):
     name=pick(ds.data_vars,("tos","sst","sosstsst","sea_surface_temperature","thetao","votemper","temperature","theta","CT"))
     da=ds[name]
     t=pick(da.dims,TIME_CANDIDATES)
@@ -36,6 +36,13 @@ def surface(ds,lead,raw):
         print("Surface level",d,da[d].values[0],flush=True)
         da=da.isel({d:0})
     units=str(da.attrs.get("units","")).lower().replace(" ","").replace("_","")
+    if not units and model=="GLOW" and name=="thetao":
+        values=np.asarray(da.values)
+        valid=values[np.isfinite(values)]
+        if not valid.size or np.min(valid)<-5 or np.max(valid)>50 or np.percentile(valid,95)<5:
+            raise ValueError("Missing GLOW units: values not consistent with Celsius SST")
+        print("GLOW thetao missing units: assuming Celsius; finite range",float(valid.min()),float(valid.max()),flush=True)
+        units="celsius"
     if units in ("k","kelvin","degk","degreeskelvin"): offset=273.15
     elif units in ("c","degc","celsius","degreecelsius","degreescelsius","degreec","degreesc","°c"): offset=0.
     else: raise ValueError(f"Unrecognized temperature units {units!r} for {name}")
@@ -65,7 +72,7 @@ def compute(a):
                     raw=model=="GLOENS"
                     store=a.gloens_store_template.format(init=gi,end=ge) if raw else forecast_store(model,init)
                     ds=stack.enter_context(open_cloudferro(store,endpoint=a.endpoint,anonymous=True))
-                    da,md,dims,la,lo,offset=surface(ds,0 if raw else 1,raw)
+                    da,md,dims,la,lo,offset=surface(ds,0 if raw else 1,raw,model)
                     geo={k:geometry(la,lo,b) for k,b in REGIONS.items()}
                     if not raw:
                         record(da.transpose(*dims).values-offset,geo,model,means)
