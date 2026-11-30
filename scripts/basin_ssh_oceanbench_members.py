@@ -86,8 +86,6 @@ def plot(a):
         for i in range(50):
             ax.loglog(1/f,vals[:,i],color=c,alpha=.18,lw=.7,label="GLOENS individual members" if i==0 else None)
         mu=vals.mean(axis=1);sd=vals.std(axis=1,ddof=1)
-        ax.fill_between(1/f,np.maximum(mu-sd,np.finfo(float).tiny),mu+sd,color=c,alpha=.22,label="GLOENS mean ± 1 SD")
-        ax.loglog(1/f,mu,color=c,lw=2,label="GLOENS mean PSD (50 members)")
         for scale in (10,25,50,100,500,2000):
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
