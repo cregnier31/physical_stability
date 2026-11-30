@@ -94,7 +94,31 @@ def plot(a):
         add_region_inset(ax,b,region.replace("_"," "))
         fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=3,fontsize=8,frameon=False)
         fig.tight_layout(rect=(0,.13,1,1))
-        fig.savefig(a.output_dir/f"{region}_lead01.png",dpi=200);plt.close(fig)
+        fig.savefig(a.output_dir/f"{region}_lead01.png",dpi=200)
+        # Use only native spectral samples within the zoom band for y limits.
+        band=[]
+        for k in COLORS:
+            x=1/systems[0][k].index.values
+            y=np.mean([d[k].values for d in systems],axis=0)
+            band.extend(y[(x>=100)&(x<=500)])
+        band.extend(vals[(1/f>=100)&(1/f<=500),:].ravel())
+        band=np.asarray(band)
+        band=band[np.isfinite(band)&(band>0)]
+        if band.size:
+            ax.set_xlim(500,100)
+            lo,hi=np.log10(band.min()),np.log10(band.max())
+            pad=max(.04,.07*(hi-lo))
+            ax.set_ylim(10**(lo-pad),10**(hi+pad))
+            from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+            ax.xaxis.set_major_locator(FixedLocator([100,150,200,300,400,500]))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda x,pos:f"{x:g}"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
+            for artist in ax.texts:
+                if artist.get_text().endswith(" km"):
+                    artist.set_visible(False)
+            ax.set_title(f"{variable} PSD | {region} | lead 1 | {len(pairs)} initializations | 500–100 km")
+            fig.savefig(a.output_dir/f"{region}_lead01_zoom_500_100km.png",dpi=200)
+        plt.close(fig)
         pd.DataFrame({"frequency_cpkm":f,"mean_psd":mu,"sd_psd":sd}).to_csv(a.output_dir/f"{region}_members_summary.csv",index=False)
 
 def main():
