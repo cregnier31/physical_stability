@@ -77,27 +77,31 @@ def plot(a):
             members.append(mp);systems.append(dp)
         vals=np.mean([m.values for m in members],axis=0)
         f=members[0].index.values
-        fig,ax=plt.subplots(figsize=(10.5,6.5))
+        fig,ax=plt.subplots(figsize=(13,8))
         for k,c in COLORS.items():
             x=systems[0][k].index.values
             y=np.mean([d[k].values for d in systems],axis=0)
-            ax.loglog(1/x,y,color=c,lw=2,ls="--" if k=="GLOENS" else "-",label={"GLOW":"GLONET3","GLOENS":f"GLOENS ensemble-mean {variable} PSD"}.get(k,k))
+            ax.loglog(1/x,y,color=c,lw=2,ls="--" if k=="GLOENS" else "-",label={"GLOW":"GLONET3","GLOENS":f"GLOENS ensemble mean"}.get(k,k))
         c=COLORS["GLOENS"]
         for i in range(50):
-            ax.loglog(1/f,vals[:,i],color=c,alpha=.18,lw=.7,label="GLOENS individual members" if i==0 else None)
+            ax.loglog(1/f,vals[:,i],color=c,alpha=.18,lw=.7,label="GLOENS 50 members" if i==0 else None)
         mu=vals.mean(axis=1);sd=vals.std(axis=1,ddof=1)
         for scale in (10,25,50,100,500,2000):
             ax.axvline(scale,color=".45",ls="--",lw=1)
             ax.text(scale,.02,f"{scale:,} km",rotation=90,transform=ax.get_xaxis_transform(),ha="right",va="bottom")
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
-        ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{variable} PSD | {region} | lead 1 | {len(pairs)} initializations")
+        ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{variable} PSD | {region} | lead 1D fcst | {len(pairs)} initializations")
         add_region_inset(ax,b,region.replace("_"," "))
         ax.tick_params(axis="both",which="major",labelsize=13)
         ax.tick_params(axis="both",which="minor",labelsize=11)
         ax.xaxis.label.set_size(14)
         ax.yaxis.label.set_size(14)
-        fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=2,fontsize=13,frameon=False)
-        fig.tight_layout(rect=(0,.20,1,1))
+        ax.title.set_fontsize(17)
+        handles,labels=ax.get_legend_handles_labels()
+        from matplotlib.lines import Line2D
+        handles[-1]=Line2D([],[],color=c,alpha=.55,lw=1.5)
+        fig.legend(handles,labels,loc="lower center",bbox_to_anchor=(.5,.015),ncol=5,fontsize=13,frameon=False,columnspacing=1.2,handlelength=2,handletextpad=.5)
+        fig.tight_layout(rect=(0,.075,1,1))
         fig.savefig(a.output_dir/f"{region}_lead01.png",dpi=200)
         # Use only native spectral samples within the zoom band for y limits.
         band=[]
