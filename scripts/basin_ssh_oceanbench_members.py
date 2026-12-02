@@ -92,7 +92,7 @@ def plot(a):
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
         ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{variable} PSD | {region} | lead 1D fcst | {len(pairs)} initializations")
         add_region_inset(ax,b,region.replace("_"," "))
-        ax.tick_params(axis="both",which="major",labelsize=13)
+        ax.tick_params(axis="both",which="major",labelsize=14)
         ax.tick_params(axis="both",which="minor",labelsize=11)
         ax.xaxis.label.set_size(14)
         ax.yaxis.label.set_size(14)
