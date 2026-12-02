@@ -92,8 +92,12 @@ def plot(a):
         ax.invert_xaxis();ax.grid(True,which="both",alpha=.2)
         ax.set(xlabel="Zonal wavelength (km)",ylabel=f"{variable} PSD ({'K²' if variable=='SST' else 'm²'} km)",title=f"{variable} PSD | {region} | lead 1 | {len(pairs)} initializations")
         add_region_inset(ax,b,region.replace("_"," "))
-        fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=3,fontsize=8,frameon=False)
-        fig.tight_layout(rect=(0,.13,1,1))
+        ax.tick_params(axis="both",which="major",labelsize=13)
+        ax.tick_params(axis="both",which="minor",labelsize=11)
+        ax.xaxis.label.set_size(14)
+        ax.yaxis.label.set_size(14)
+        fig.legend(*ax.get_legend_handles_labels(),loc="lower center",ncol=2,fontsize=13,frameon=False)
+        fig.tight_layout(rect=(0,.20,1,1))
         fig.savefig(a.output_dir/f"{region}_lead01.png",dpi=200)
         # Use only native spectral samples within the zoom band for y limits.
         band=[]
